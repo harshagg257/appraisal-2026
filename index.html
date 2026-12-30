@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Your 2026 Appraisal</title>
+<meta name="claude:search" content="A quick office humour game. Answer six questions about your work year and get a mock appraisal letter with a rating, job title, hike and manager comment, plus a share card. A corporate appraisal generator quiz.">
+<link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@500;700&family=Public+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:inherit}
+body{margin:0;background:#23386b;color:#1c2233;font:16px/1.5 "Public Sans",system-ui,sans-serif}
+main{max-width:440px;margin:0 auto;padding:20px 14px}
+.paper{background:#fffdf7;border-radius:3px;padding:26px 22px;box-shadow:0 10px 0 -4px #dfe3ee}
+h1,h2{font-family:"Zilla Slab",Georgia,serif;line-height:1.15;margin:0 0 14px}
+h1{font-size:2.3rem}h2{font-size:1.5rem}
+input,button{font:inherit;width:100%;padding:13px 14px;margin-top:10px;border-radius:4px;border:1.5px solid #23386b;background:#fff;color:#1c2233;text-align:left}
+button{cursor:pointer}
+button.go{background:#23386b;color:#fff;font-weight:600;text-align:center}
+:focus-visible{outline:3px solid #e9a100;outline-offset:2px}
+.stamp{display:inline-block;border:4px double #c02b2b;color:#c02b2b;font:700 1.3rem "Zilla Slab",serif;padding:6px 12px;transform:rotate(-5deg);margin:8px 0}
+img{max-width:100%;display:block;margin-top:14px;border:1px solid #ccd}
+.small{font-size:.85rem;color:#555e77}
+</style></head><body><main><div class="paper" id="app"></div></main>
+<script>
+const LINK=location.origin+location.pathname;
+// Put your GoatCounter code here (the part before .goatcounter.com)
+const GC="YOURCODE";
+if(GC!=="YOURCODE"){const t=document.createElement("script");t.async=true;t.src="https://gc.zgo.at/count.js";t.dataset.goatcounter=`https://${GC}.goatcounter.com/count`;document.head.append(t)}
+function track(n){try{window.goatcounter.count({path:n,title:n,event:true})}catch(e){}}
+const Q=[
+["How many of your meetings could’ve been a message?",[["None, I love them","yes"],["About half","chill"],["All of them, including this one","rebel"]]],
+["Your boss pings at 6:59 pm. You…",[["Reply in 4 seconds","yes"],["See it tomorrow","chill"],["Set status to “driving”","rebel"]]],
+["Your teammate’s idea was great. In the review you…",[["Said “we” did it","fox"],["Gave full credit","yes"],["Forgot who had it first","fox"]]],
+["Your most used work phrase",[["“Sure, will do!”","yes"],["“Let’s circle back”","fox"],["“Not my ticket”","rebel"]]],
+["Camera off in a call means you are…",[["Eating","chill"],["In bed","chill"],["In another call","fox"]]],
+["Your year in one line",[["I carried the team","yes"],["I survived","chill"],["I updated my resume","rebel"]]]
+];
+const R={
+yes:["Chief Yes Officer","Exceeds expectations (of free labour)","4% and a pizza","Never says no. We have tested this repeatedly."],
+chill:["Senior Vibe Associate","Meets expectations, eventually","One extra coffee coupon","Present in spirit. Occasionally in person."],
+fox:["VP of Taking Credit","Outstanding, according to self","18%, please don’t tell the team","A strong leader of other people’s ideas."],
+rebel:["Head of Quiet Quitting","Needs improvement, doesn’t care","A “thank you” email","Very passionate about leaving on time."]
+};
+const app=document.getElementById("app");
+let name="",i=0,score={};
+function el(t,text,cls){const e=document.createElement(t);if(text)e.textContent=text;if(cls)e.className=cls;app.append(e);return e}
+function btn(t,fn,cls){const b=el("button",t,cls);b.onclick=fn;return b}
+function start(){app.replaceChildren();i=0;score={};
+el("h1","Your 2026 appraisal is ready");el("p","We count plays and taps, never your name.","small");el("p","Six honest questions. One brutal letter. Under a minute.");
+const n=el("input");n.placeholder="Your first name";n.maxLength=18;n.value=name;n.setAttribute("aria-label","Your first name");
+btn("Start my appraisal",()=>{name=n.value.trim()||"Employee";track("start");ask()},"go")}
+function ask(){app.replaceChildren();el("p",`Question ${i+1} of ${Q.length}`,"small");el("h2",Q[i][0]);
+Q[i][1].forEach(([t,k])=>btn(t,()=>{score[k]=(score[k]||0)+1;++i<Q.length?ask():result()}))}
+function result(){app.replaceChildren();
+const k=Object.keys(score).sort((a,b)=>score[b]-score[a])[0],[title,rating,hike,note]=R[k];
+track("finish");track("result-"+k);
+el("h2",`Dear ${name},`);el("p","After careful consideration (4 minutes), your new title is");el("h2",title);
+el("div",rating,"stamp");el("p",`Hike: ${hike}`);el("p",`Manager’s comment: ${note}`);
+const msg=`I got “${title}” in my 2026 appraisal. Get yours${LINK?": "+LINK:"!"}`;
+const status=document.createElement("p");status.className="small";status.setAttribute("role","status");
+let file=null;
+btn("Share my letter",async()=>{track("share-tap");
+try{if(file&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text:msg});return}}catch(e){if(e.name==="AbortError")return}
+status.textContent="Press and hold the card below to save or share it."},"go");
+btn("Copy a dare for a colleague",async()=>{track("copy-tap");try{await navigator.clipboard.writeText(msg);status.textContent="Copied. Paste it in a chat."}catch(e){status.textContent=msg}});
+btn("Take it again",start);app.append(status);
+const img=el("img");img.alt="Share card of your appraisal";
+document.fonts.ready.then(()=>{
+const c=document.createElement("canvas");c.width=1080;c.height=1350;const x=c.getContext("2d");
+x.fillStyle="#23386b";x.fillRect(0,0,1080,1350);x.fillStyle="#fffdf7";x.fillRect(60,60,960,1230);
+let y=190;
+function write(t,size,color="#1c2233",font="Public Sans",gap=40){x.fillStyle=color;x.font=`${font==="Zilla Slab"?700:400} ${size}px "${font}"`;
+let line="";for(const w of t.split(" ")){if(line&&x.measureText(line+" "+w).width>820){x.fillText(line,130,y);y+=size*1.25;line=w}else line=line?line+" "+w:w}
+x.fillText(line,130,y);y+=size*1.25+gap}
+write("2026 appraisal letter",44);write(`Dear ${name},`,64,undefined,"Zilla Slab");write("Your new title:",38,undefined,undefined,10);
+write(title,86,"#23386b","Zilla Slab");write(rating,52,"#c02b2b","Zilla Slab",60);write(`Hike: ${hike}`,42);write(`“${note}”`,42);
+y=1230;write("Get yours: Your 2026 Appraisal",34,"#555e77");
+img.src=c.toDataURL("image/png");
+c.toBlob(b=>{file=new File([b],"appraisal-2026.png",{type:"image/png"})})})}
+start();
+</script></body></html>
